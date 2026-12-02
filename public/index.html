@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f3" />
+    <title>Worklist — Job board</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #20221f; background: #f7f7f3; font-synthesis: none; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input, select { font: inherit; }
+      .shell { max-width: 900px; margin: auto; padding: 44px 24px 80px; }
+      .topline { display: flex; align-items: center; justify-content: space-between; color: #777a72; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+      .brand { display: flex; align-items: center; gap: 10px; color: #272b25; font-weight: 750; letter-spacing: .03em; }
+      .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: white; background: #315c46; font-size: 15px; }
+      .eyebrow { margin: 54px 0 10px; color: #53745d; font-size: 13px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(38px, 7vw, 62px); line-height: 1.04; letter-spacing: -.055em; }
+      .intro { max-width: 550px; margin: 16px 0 28px; color: #70746d; font-size: 17px; line-height: 1.6; }
+      .stats { display: flex; gap: 10px; margin: 0 0 34px; }
+      .stat { padding: 9px 13px; border: 1px solid #e7e8e1; border-radius: 999px; color: #676b63; background: white; font-size: 13px; }
+      .stat strong { color: #292d28; }
+      .toolbar { display: flex; gap: 10px; margin-bottom: 25px; }
+      .search-wrap { position: relative; flex: 1; }
+      .search-icon { position: absolute; top: 50%; left: 15px; color: #777; transform: translateY(-50%); pointer-events: none; }
+      #search { width: 100%; height: 48px; padding: 0 15px 0 42px; border: 1px solid #e2e4dc; border-radius: 12px; outline: none; background: white; transition: border-color .18s, box-shadow .18s; }
+      #search:focus, #location-filter:focus { border-color: #60856b; box-shadow: 0 0 0 3px #315c461c; }
+      #location-filter { min-width: 150px; padding: 0 13px; border: 1px solid #e2e4dc; border-radius: 12px; outline: none; background: white; }
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 27px 0 12px; }
+      h2 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+      .hint { color: #898c85; font-size: 13px; }
+      ul { display: grid; gap: 10px; margin: 0; padding: 0; }
+      li { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 19px 20px; border: 1px solid #e8e9e3; border-radius: 15px; list-style: none; background: white; box-shadow: 0 2px 5px #20221f05; transition: transform .18s, box-shadow .18s, border-color .18s; animation: appear .25s ease both; }
+      li:hover { transform: translateY(-2px); border-color: #d6ded4; box-shadow: 0 8px 22px #20221f0b; }
+      .job-copy { min-width: 0; }
+      .job-title { margin: 0 0 5px; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+      .job-meta { color: #747871; font-size: 14px; line-height: 1.5; }
+      .job-stipend { margin-top: 7px; color: #315c46; font-size: 13px; font-weight: 650; }
+      .job-actions { display: flex; flex-shrink: 0; gap: 8px; }
+      .button { min-width: 88px; padding: 10px 14px; border: 1px solid #dfe3dc; border-radius: 10px; color: #394139; background: white; font-size: 13px; font-weight: 650; cursor: pointer; transition: background .16s, color .16s, transform .16s; }
+      .button:hover { transform: translateY(-1px); border-color: #315c46; }
+      .button-primary { border-color: #315c46; color: white; background: #315c46; }
+      .button-primary:hover { background: #264a37; }
+      .button-saved { color: #315c46; background: #edf4ee; }
+      .button:disabled { opacity: .55; cursor: wait; transform: none; }
+      .empty { display: block; padding: 26px; border: 1px dashed #dfe2d9; color: #777b73; text-align: center; background: transparent; box-shadow: none; }
+      .empty:hover { transform: none; border-color: #dfe2d9; box-shadow: none; }
+      #message { position: fixed; right: 24px; bottom: 24px; z-index: 2; max-width: min(380px, calc(100vw - 48px)); margin: 0; padding: 12px 17px; border-radius: 12px; color: white; background: #252a25; box-shadow: 0 8px 25px #0002; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s; }
+      #message.visible { opacity: 1; transform: translateY(0); }
+      @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+      @media (max-width: 600px) { .shell { padding: 25px 16px 60px; } .eyebrow { margin-top: 42px; } .toolbar { flex-direction: column; } #location-filter { height: 46px; } li { align-items: flex-start; padding: 16px; } .job-actions { flex-direction: column; } .button { min-width: 78px; padding: 9px 10px; } .hint { display: none; } }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="topline"><div class="brand"><span class="brand-mark">W</span> Worklist</div><span>Thoughtful work starts here</span></div>
+      <p class="eyebrow">A better next step</p>
+      <h1>Find work that<br />fits your future.</h1>
+      <p class="intro">Explore early-career roles, keep the ones that catch your eye, and come back to them whenever you’re ready.</p>
+      <div class="stats" aria-label="Job board summary"><span class="stat"><strong id="result-count">0</strong> open roles</span><span class="stat"><strong id="saved-count">0</strong> saved</span></div>
+
+      <div class="toolbar">
+        <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search roles, companies, or places" autocomplete="off" aria-label="Search jobs" /></label>
+        <select id="location-filter" aria-label="Filter by location"><option value="all">All locations</option><option value="Remote">Remote</option><option value="onsite">On-site</option></select>
+      </div>
+
+      <section aria-labelledby="jobs-heading">
+        <div class="section-head"><h2 id="jobs-heading">Explore roles</h2><span class="hint">Pick a role to save it for later</span></div>
+        <ul id="jobs" aria-live="polite"></ul>
+      </section>
+
+      <section aria-labelledby="saved-heading">
+        <div class="section-head"><h2 id="saved-heading">Saved jobs</h2><span class="hint">Your shortlist stays here after you reload</span></div>
+        <ul id="saved-jobs" aria-live="polite"></ul>
+      </section>
+      <p id="message" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
